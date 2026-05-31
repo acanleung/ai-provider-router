@@ -1,0 +1,55 @@
+# ┌──────────────────────────────────────────────┐
+# │  AI Provider Router — Configuration Example  │
+# └──────────────────────────────────────────────┘
+#
+# Copy this file to config.yaml and fill in your API keys.
+# config.yaml is gitignored — never commit real credentials.
+
+router:
+  # Default model when provider doesn't specify one
+  default_model: gpt-4o-mini
+
+  # Seconds between automatic health checks
+  health_check_interval: 60
+
+  # Seconds a provider stays in cooldown after failing
+  cooldown_seconds: 300
+
+  # Consecutive failures before marking unhealthy
+  max_consecutive_failures: 3
+
+  # Failover strategy: sequential | round_robin | priority
+  failover_strategy: sequential
+
+providers:
+  # Primary provider
+  - name: apifree
+    base_url: https://api.apifree.ai/v1
+    api_key: ${APIFREE_API_KEY}
+    default_model: skywork-ai/skyclaw-v1
+    api_mode: chat_completions
+    priority: 0
+
+  # Fallback: Kimi / Moonshot
+  - name: kimi
+    base_url: https://api.moonshot.cn/v1
+    api_key: ${KIMI_API_KEY}
+    default_model: moonshot-v1-8k
+    api_mode: chat_completions
+    priority: 10
+
+  # Fallback: Ollama (local)
+  - name: ollama
+    base_url: http://localhost:11434/v1
+    api_key: ollama
+    default_model: qwen2.5:7b
+    api_mode: chat_completions
+    priority: 20
+
+  # Fallback: OpenAI compatible endpoint
+  - name: openai-compat
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+    default_model: gpt-4o-mini
+    api_mode: chat_completions
+    priority: 30
